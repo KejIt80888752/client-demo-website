@@ -13,6 +13,7 @@ import Gallery from "./pages/Gallery";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import EcommerceTemplates from "./pages/EcommerceTemplates";
+import Assessment from "./pages/Assessment";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/gallery" element={<ProtectedRoute><Gallery /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/ecommerce-templates" element={<EcommerceTemplates />} />
+            <Route path="/assessment" element={<Assessment />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
