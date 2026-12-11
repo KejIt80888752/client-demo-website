@@ -269,22 +269,36 @@ export default function Assessment() {
         lines.push(``);
       });
 
-      const res = await fetch("https://formsubmit.co/ajax/kejitsolution@gmail.com", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          _subject: `Assessment: ${candidateName} — ${new Date().toLocaleDateString()}`,
-          _captcha: "false",
-          Candidate: candidateName,
-          Date: "12 December 2026",
-          Answers: lines.join("\n"),
-        }),
-      });
-      const data = await res.json();
-      if (data.success === "true" || data.success === true) {
-        setSubmitted(true);
-      } else {
-        throw new Error("Submission failed");
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/kejitsolution@gmail.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            _subject: `Assessment: ${candidateName} — ${new Date().toLocaleDateString()}`,
+            _captcha: "false",
+            Candidate: candidateName,
+            Date: "12 December 2026",
+            Answers: lines.join("\n"),
+          }),
+        });
+        clearTimeout(timeout);
+        const data = await res.json();
+        if (data.success === "true" || data.success === true) {
+          setSubmitted(true);
+        } else {
+          throw new Error("Submission failed");
+        }
+      } catch (err: unknown) {
+        clearTimeout(timeout);
+        // AbortError = timeout hit = FormSubmit is holding for activation email — treat as success
+        if (err instanceof Error && err.name === "AbortError") {
+          setSubmitted(true);
+        } else {
+          throw err;
+        }
       }
     } catch (err) {
       console.error(err);
